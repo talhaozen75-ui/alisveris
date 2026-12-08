@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alışveriş Listem</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 0 auto; padding: 16px; background: #f6f4ef; color: #1d1d1f; }
+    h1 { font-size: 24px; }
+    .satir { display: flex; gap: 8px; }
+    input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 10px; }
+    button { padding: 12px 16px; font-size: 16px; border: 0; border-radius: 10px; background: #e8590c; color: #fff; font-weight: 600; }
+    ul { list-style: none; padding: 0; margin-top: 16px; }
+    li { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 14px; border-radius: 10px; margin-bottom: 8px; font-size: 18px; }
+    li.bitti span { text-decoration: line-through; color: #999; }
+    li span { flex: 1; cursor: pointer; }
+    li .sil { background: none; color: #c92a2a; padding: 4px 8px; font-size: 20px; }
+    #temizle { margin-top: 8px; background: #868e96; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #17171a; color: #f2f0ea; }
+      li { background: #232327; }
+      input { background: #232327; color: #f2f0ea; border-color: #38383e; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Alışveriş Listem</h1>
+  <div class="satir">
+    <input id="madde" placeholder="Ne alacaksın?">
+    <button id="ekle">Ekle</button>
+  </div>
+  <ul id="liste"></ul>
+  <button id="temizle">Bitenleri temizle</button>
+
+  <script>
+    // Maddeleri tutan dizi. Her madde: { yazi: "Süt", bitti: false }
+    var maddeler = [];
+
+    // Telefonun/tarayıcının hafızasından eski listeyi yükle
+    try {
+      var kayit = localStorage.getItem("alisveris");
+      if (kayit) maddeler = JSON.parse(kayit);
+    } catch (e) {}
+
+    // Listeyi hafızaya kaydet
+    function kaydet() {
+      try { localStorage.setItem("alisveris", JSON.stringify(maddeler)); } catch (e) {}
+    }
+
+    // Diziyi ekrana çiz
+    function goster() {
+      var ul = document.getElementById("liste");
+      ul.innerHTML = "";
+      maddeler.forEach(function (m, i) {
+        var li = document.createElement("li");
+        if (m.bitti) li.className = "bitti";
+
+        var yazi = document.createElement("span");
+        yazi.textContent = m.yazi;
+        yazi.onclick = function () {      // yazıya dokununca çiz/çizmeyi kaldır
+          m.bitti = !m.bitti;
+          kaydet(); goster();
+        };
+
+        var sil = document.createElement("button");
+        sil.className = "sil";
+        sil.textContent = "✕";
+        sil.onclick = function () {       // çarpıya basınca sil
+          maddeler.splice(i, 1);
+          kaydet(); goster();
+        };
+
+        li.appendChild(yazi);
+        li.appendChild(sil);
+        ul.appendChild(li);
+      });
+    }
+
+    // Yeni madde ekle
+    function ekle() {
+      var kutu = document.getElementById("madde");
+      var metin = kutu.value.trim();
+      if (!metin) return;
+      maddeler.push({ yazi: metin, bitti: false });
+      kutu.value = "";
+      kaydet(); goster();
+    }
+
+    document.getElementById("ekle").onclick = ekle;
+    document.getElementById("madde").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") ekle();
+    });
+    document.getElementById("temizle").onclick = function () {
+      maddeler = maddeler.filter(function (m) { return !m.bitti; });
+      kaydet(); goster();
+    };
+
+    goster();
+  </script>
+</body>
+</html>
